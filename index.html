@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="it" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulatore PAC Professionale</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Chart.js for graphs -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- jsPDF and html2canvas for PDF export -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        brand: { 400: '#60a5fa', 500: '#3b82f6', 600: '#2563eb', 700: '#1d4ed8' },
+                        slate: { 750: '#293548', 850: '#151e2e', 900: '#0f172a' }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #0f172a; /* Slate 900 */
+            -webkit-font-smoothing: antialiased;
+        }
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #1e293b; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb { background: #475569; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #64748b; }
+
+        /* Modern Slider */
+        .modern-slider {
+            -webkit-appearance: none;
+            width: 100%;
+            height: 6px;
+            border-radius: 999px;
+            background: #334155;
+            outline: none;
+        }
+        .modern-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #3b82f6;
+            cursor: pointer;
+            transition: transform 0.1s;
+            box-shadow: 0 0 10px rgba(59, 130, 246, 0.5);
+        }
+        .modern-slider::-webkit-slider-thumb:hover { transform: scale(1.2); }
+        .modern-slider::-moz-range-thumb {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #3b82f6;
+            cursor: pointer;
+            border: none;
+        }
+        
+        /* Card styling */
+        .glass-card {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
+        }
+
+        /* Table specific */
+        .table-row-hover:hover { background-color: rgba(51, 65, 85, 0.5); }
+    </style>
+</head>
+<body class="text-slate-300 min-h-screen pb-12">
+
+    <div class="max-w-7xl mx-auto p-4 md:p-6 lg:p-8 relative">
+        
+        <!-- Header -->
+        <header class="text-center mb-10 mt-6">
+            <h1 class="text-3xl md:text-5xl font-bold text-white mb-4 tracking-tight">Simulatore PAC <span class="text-brand-500">Pro</span></h1>
+            <p class="text-slate-400 max-w-2xl mx-auto text-sm md:text-base">Pianifica il tuo futuro finanziario. Scopri come l'interesse composto e i versamenti costanti possono far crescere il tuo capitale nel tempo.</p>
+        </header>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+
+            <!-- Impostazioni (Left Sidebar) -->
+            <div class="lg:col-span-4 xl:col-span-3">
+                <div class="glass-card p-6 rounded-2xl sticky top-6">
+                    <h2 class="text-xl font-semibold text-white mb-6 flex items-center gap-2 border-b border-slate-700 pb-4">
+                        <svg class="w-5 h-5 text-brand-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"></path></svg>
+                        Parametri
+                    </h2>
+                    
+                    <div class="space-y-8">
+                        <!-- Capitale Iniziale -->
+                        <div>
+                            <div class="flex justify-between mb-3">
+                                <label for="initialCapital" class="text-sm font-medium text-slate-300">Capitale Iniziale</label>
+                                <span class="text-sm font-bold text-white bg-slate-800 px-2 py-0.5 rounded border border-slate-700">€ <span id="initialCapitalVal">10.000</span></span>
+                            </div>
+                            <input type="range" id="initialCapital" min="0" max="100000" step="500" value="10000" class="modern-slider" data-target="initialCapitalVal" data-type="currency">
+                        </div>
+
+                        <!-- Versamento Mensile -->
+                        <div>
+                            <div class="flex justify-between mb-3">
+                                <label for="monthlyContribution" class="text-sm font-medium text-slate-300">Versamento Mensile</label>
+                                <span class="text-sm font-bold text-white bg-slate-800 px-2 py-0.5 rounded border border-slate-700">€ <span id="monthlyContributionVal">300</span></span>
+                            </div>
+                            <input type="range" id="monthlyContribution" min="0" max="5000" step="50" value="300" class="modern-slider" data-target="monthlyContributionVal" data-type="currency">
+                        </div>
+
+                        <!-- Tasso Annuo -->
+                        <div>
+                            <div class="flex justify-between mb-3">
+                                <label for="annualRate" class="text-sm font-medium text-slate-300">Rendimento Annuo</label>
+                                <span class="text-sm font-bold text-emerald-400 bg-slate-800 px-2 py-0.5 rounded border border-slate-700"><span id="annualRateVal">5.0</span> %</span>
+                            </div>
+                            <input type="range" id="annualRate" min="0" max="15" step="0.5" value="5" class="modern-slider" data-target="annualRateVal" data-type="percent">
+                        </div>
+
+                        <!-- Durata -->
+                        <div>
+                            <div class="flex justify-between mb-3">
+                                <label for="duration" class="text-sm font-medium text-slate-300">Durata (Anni)</label>
+                                <span class="text-sm font-bold text-white bg-slate-800 px-2 py-0.5 rounded border border-slate-700"><span id="durationVal">20</span> Anni</span>
+                            </div>
+                            <input type="range" id="duration" min="1" max="50" step="1" value="20" class="modern-slider" data-target="durationVal" data-type="years">
+                        </div>
+                    </div>
+
+                    <button id="downloadPdfBtn" class="mt-8 w-full bg-slate-700 hover:bg-slate-600 text-white font-medium py-3 px-4 rounded-xl border border-slate-600 transition-all flex justify-center items-center gap-2 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                        <span id="pdf-btn-text">Scarica Report PDF</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Risultati (Right Main Area) -->
+            <div class="lg:col-span-8 xl:col-span-9 space-y-6" id="results-content">
+                
+                <!-- KPI Cards -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="glass-card p-5 rounded-2xl border-l-4 border-l-brand-500">
+                        <p class="text-sm font-medium text-slate-400 mb-1">Montante Finale</p>
+                        <p id="kpiFinal" class="text-3xl font-bold text-white">€ 0</p>
+                    </div>
+                    <div class="glass-card p-5 rounded-2xl border-l-4 border-l-slate-400">
+                        <p class="text-sm font-medium text-slate-400 mb-1">Capitale Versato</p>
+                        <p id="kpiInvested" class="text-2xl font-semibold text-slate-200">€ 0</p>
+                    </div>
+                    <div class="glass-card p-5 rounded-2xl border-l-4 border-l-emerald-500">
+                        <p class="text-sm font-medium text-slate-400 mb-1">Interessi Maturati</p>
+                        <p id="kpiInterest" class="text-2xl font-semibold text-emerald-400">€ 0</p>
+                    </div>
+                </div>
+
+                <!-- Big Chart Area -->
+                <div class="glass-card p-4 md:p-6 rounded-2xl">
+                    <h3 class="text-lg font-semibold text-white mb-4">Crescita del Capitale nel Tempo</h3>
+                    <div class="w-full relative" style="height: 400px;">
+                        <canvas id="growthChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Detail Table -->
+                <div class="glass-card p-4 md:p-6 rounded-2xl overflow-hidden">
+                    <h3 class="text-lg font-semibold text-white mb-4">Dettaglio Anno per Anno</h3>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-sm whitespace-nowrap">
+                            <thead class="text-xs text-slate-400 uppercase bg-slate-800/50">
+                                <tr>
+                                    <th scope="col" class="px-6 py-4 rounded-tl-lg">Anno</th>
+                                    <th scope="col" class="px-6 py-4">Versamenti Cumulati</th>
+                                    <th scope="col" class="px-6 py-4">Interessi Cumulati</th>
+                                    <th scope="col" class="px-6 py-4 rounded-tr-lg">Montante Totale</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tableBody" class="divide-y divide-slate-700/50">
+                                <!-- Populated via JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        // Formattatori
+        const formatCurrency = (val) => new Intl.NumberFormat('it-IT', { minimumFractionDigits: 0, maximumFractionDigits: 0 }).format(val);
+        const formatCurrencyPrecise = (val) => new Intl.NumberFormat('it-IT', { style: 'currency', currency: 'EUR' }).format(val);
+
+        // Elementi DOM (Input)
+        const inputs = {
+            initial: document.getElementById('initialCapital'),
+            monthly: document.getElementById('monthlyContribution'),
+            rate: document.getElementById('annualRate'),
+            duration: document.getElementById('duration')
+        };
+
+        // Chart Instance
+        let growthChart = null;
+
+        // Gestione degli slider e dei valori visualizzati
+        document.querySelectorAll('input[type="range"]').forEach(slider => {
+            slider.addEventListener('input', (e) => {
+                const targetId = e.target.getAttribute('data-target');
+                const type = e.target.getAttribute('data-type');
+                const span = document.getElementById(targetId);
+                let val = parseFloat(e.target.value);
+                
+                if (type === 'currency') span.textContent = formatCurrency(val);
+                else if (type === 'percent') span.textContent = val.toFixed(1);
+                else span.textContent = val;
+
+                runSimulation(); // Esegui la simulazione ad ogni minimo movimento
+            });
+        });
+
+        // Funzione Matematica per il calcolo del PAC (Interesse Composto Mensile)
+        const calculatePAC = () => {
+            const P = parseFloat(inputs.initial.value);
+            const M = parseFloat(inputs.monthly.value);
+            const r = parseFloat(inputs.rate.value) / 100 / 12; // Tasso mensile
+            const years = parseInt(inputs.duration.value);
+            const months = years * 12;
+
+            let currentBalance = P;
+            let totalInvested = P;
+            let totalInterest = 0;
+
+            const yearData = [];
+            
+            // Dati Anno 0
+            yearData.push({
+                year: 0,
+                invested: P,
+                interest: 0,
+                total: P
+            });
+
+            for (let y = 1; y <= years; y++) {
+                for (let m = 1; m <= 12; m++) {
+                    const interestThisMonth = currentBalance * r;
+                    totalInterest += interestThisMonth;
+                    currentBalance += interestThisMonth + M;
+                    totalInvested += M;
+                }
+                
+                yearData.push({
+                    year: y,
+                    invested: totalInvested,
+                    interest: totalInterest,
+                    total: currentBalance
+                });
+            }
+
+            return {
+                final: currentBalance,
+                invested: totalInvested,
+                interest: totalInterest,
+                history: yearData
+            };
+        };
+
+        // Funzione per aggiornare la UI
+        const updateUI = (data) => {
+            // Aggiorna KPI
+            document.getElementById('kpiFinal').textContent = formatCurrencyPrecise(data.final);
+            document.getElementById('kpiInvested').textContent = formatCurrencyPrecise(data.invested);
+            document.getElementById('kpiInterest').textContent = formatCurrencyPrecise(data.interest);
+
+            // Costruisci Dati per Grafico
+            const labels = data.history.map(d => `Anno ${d.year}`);
+            const investedData = data.history.map(d => d.invested);
+            const totalData = data.history.map(d => d.total);
+
+            updateChart(labels, investedData, totalData);
+            updateTable(data.history);
+        };
+
+        // Configurazione e Aggiornamento Grafico
+        const updateChart = (labels, investedData, totalData) => {
+            const ctx = document.getElementById('growthChart').getContext('2d');
+            
+            // Colori tema
+            Chart.defaults.color = '#94a3b8';
+            Chart.defaults.font.family = 'Inter';
+
+            if (growthChart) {
+                growthChart.data.labels = labels;
+                growthChart.data.datasets[0].data = totalData;
+                growthChart.data.datasets[1].data = investedData;
+                growthChart.update();
+            } else {
+                growthChart = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: labels,
+                        datasets: [
+                            {
+                                label: 'Montante Totale (€)',
+                                data: totalData,
+                                borderColor: '#3b82f6', // brand-500
+                                backgroundColor: 'rgba(59, 130, 246, 0.2)',
+                                borderWidth: 3,
+                                fill: true,
+                                tension: 0.4,
+                                pointRadius: 0,
+                                pointHitRadius: 20,
+                                pointHoverRadius: 6,
+                                pointHoverBackgroundColor: '#fff',
+                                z: 10
+                            },
+                            {
+                                label: 'Capitale Versato (€)',
+                                data: investedData,
+                                borderColor: '#94a3b8', // slate-400
+                                backgroundColor: 'transparent',
+                                borderDash: [5, 5],
+                                borderWidth: 2,
+                                fill: false,
+                                tension: 0.4,
+                                pointRadius: 0,
+                                pointHitRadius: 20
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        interaction: {
+                            mode: 'index',
+                            intersect: false,
+                        },
+                        plugins: {
+                            legend: {
+                                position: 'top',
+                                align: 'end',
+                                labels: { usePointStyle: true, boxWidth: 8 }
+                            },
+                            tooltip: {
+                                backgroundColor: 'rgba(15, 23, 42, 0.9)',
+                                titleColor: '#fff',
+                                bodyColor: '#cbd5e1',
+                                borderColor: '#334155',
+                                borderWidth: 1,
+                                padding: 12,
+                                callbacks: {
+                                    label: function(context) {
+                                        return context.dataset.label.replace(' (€)','') + ': ' + formatCurrencyPrecise(context.parsed.y);
+                                    }
+                                }
+                            }
+                        },
+                        scales: {
+                            x: {
+                                grid: { color: 'rgba(51, 65, 85, 0.3)', drawBorder: false },
+                                ticks: { maxTicksLimit: 10 }
+                            },
+                            y: {
+                                grid: { color: 'rgba(51, 65, 85, 0.3)', drawBorder: false },
+                                ticks: {
+                                    callback: function(value) {
+                                        return '€ ' + Intl.NumberFormat('it-IT', {notation: "compact", compactDisplay: "short"}).format(value);
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+        };
+
+        // Configurazione e Aggiornamento Tabella
+        const updateTable = (historyData) => {
+            const tbody = document.getElementById('tableBody');
+            tbody.innerHTML = ''; // Clear existing
+            
+            // Salta l'anno 0 se non ci sono versamenti iniziali, ma lo mostriamo per chiarezza
+            historyData.forEach((row, index) => {
+                if(index === 0 && row.total === 0) return; // Salta anno 0 se vuoto
+
+                const tr = document.createElement('tr');
+                tr.className = 'table-row-hover transition-colors';
+                
+                tr.innerHTML = `
+                    <td class="px-6 py-4 font-medium text-white">Anno ${row.year}</td>
+                    <td class="px-6 py-4 text-slate-300">${formatCurrencyPrecise(row.invested)}</td>
+                    <td class="px-6 py-4 text-emerald-400">+ ${formatCurrencyPrecise(row.interest)}</td>
+                    <td class="px-6 py-4 font-bold text-brand-400">${formatCurrencyPrecise(row.total)}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        };
+
+        // Export PDF Logic
+        document.getElementById('downloadPdfBtn').addEventListener('click', async function() {
+            const btn = this;
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '<svg class="animate-spin -ml-1 mr-3 h-5 w-5 text-white inline" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg> Generazione...';
+            btn.disabled = true;
+
+            try {
+                const elementToPrint = document.getElementById('results-content');
+                
+                // Crea canvas (ignorando lo scroll)
+                const canvas = await html2canvas(elementToPrint, {
+                    backgroundColor: '#0f172a',
+                    scale: 2,
+                    windowWidth: elementToPrint.scrollWidth,
+                    windowHeight: elementToPrint.scrollHeight
+                });
+
+                const imgData = canvas.toDataURL('image/png');
+                const { jsPDF } = window.jspdf;
+                
+                const pdf = new jsPDF('p', 'mm', 'a4');
+                const pdfWidth = pdf.internal.pageSize.getWidth();
+                const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
+                
+                pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight);
+                pdf.save('Report_Piano_Di_Accumulo.pdf');
+                
+            } catch (err) {
+                console.error(err);
+                alert("Si è verificato un errore nella generazione del PDF.");
+            } finally {
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+            }
+        });
+
+        // Esegui la simulazione iniziale
+        const runSimulation = () => {
+            const data = calculatePAC();
+            updateUI(data);
+        };
+
+        // Avvio all'apertura
+        runSimulation();
+    });
+</script>
+
+</body>
+</html>
