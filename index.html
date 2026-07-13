@@ -1,466 +1,716 @@
 <!DOCTYPE html>
-<html lang="it" class="scroll-smooth">
+<html lang="it">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Simulatore PAC Professionale</title>
-    
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    
-    <!-- Chart.js for graphs -->
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    
-    <!-- jsPDF and html2canvas for PDF export -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-    
-    <!-- Google Fonts: Inter -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: { sans: ['Inter', 'sans-serif'] },
-                    colors: {
-                        brand: { 400: '#60a5fa', 500: '#3b82f6', 600: '#2563eb', 700: '#1d4ed8' },
-                        slate: { 750: '#293548', 850: '#151e2e', 900: '#0f172a' }
-                    }
-                }
-            }
-        }
-    </script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>La Via del Maestro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --sky-top:#79c9ff;
+    --sky-bottom:#bdeaff;
+    --grass-dark:#3a9b3a;
+    --grass-light:#5cc25c;
+    --dirt:#a9683a;
+    --dirt-dark:#8a4f27;
+    --ink:#20303d;
+    --panel:#fff8e6;
+    --gold:#ffcf4d;
+    --gold-dark:#c98f14;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;}
+  html,body{
+    margin:0;padding:0;width:100%;height:100%;overflow:hidden;
+    font-family:'Baloo 2',system-ui,sans-serif;
+    touch-action:manipulation;
+    background:#111;
+  }
+  #stage{
+    position:relative;
+    width:100%;height:100vh;height:100dvh;
+    overflow:hidden;
+  }
 
-    <style>
-        body {
-            background-color: #0f172a; /* Slate 900 */
-            -webkit-font-smoothing: antialiased;
-        }
-        
-        /* Custom Scrollbar */
-        ::-webkit-scrollbar { width: 8px; height: 8px; }
-        ::-webkit-scrollbar-track { background: #1e293b; border-radius: 4px; }
-        ::-webkit-scrollbar-thumb { background: #475569; border-radius: 4px; }
-        ::-webkit-scrollbar-thumb:hover { background: #64748b; }
+  /* ---------- START SCREEN ---------- */
+  #start-screen{
+    position:absolute;inset:0;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    background:
+      radial-gradient(circle at 20% 15%, #ffffff55 0%, transparent 40%),
+      linear-gradient(180deg, var(--sky-top) 0%, var(--sky-bottom) 70%);
+    z-index:20;
+    gap:22px;
+    padding:20px;
+    text-align:center;
+  }
+  .cloud-deco{
+    position:absolute;
+    background:#fff;
+    border-radius:50px;
+    opacity:0.9;
+    box-shadow: 0 6px 0 0 #d7f0ff inset;
+    animation:driftCloud linear infinite;
+  }
+  @keyframes driftCloud{
+    from{ transform:translateX(0); }
+    to{ transform:translateX(140vw); }
+  }
+  #title-card{
+    background:var(--panel);
+    border:6px solid var(--ink);
+    border-radius:18px;
+    padding:26px 22px 30px;
+    box-shadow: 0 10px 0 0 var(--gold-dark), 0 14px 20px rgba(0,0,0,0.35);
+    max-width:340px;
+    position:relative;
+    z-index:2;
+  }
+  #title-card h1{
+    font-family:'Press Start 2P',monospace;
+    font-size:clamp(16px, 5.2vw, 22px);
+    line-height:1.6;
+    color:var(--ink);
+    margin:0 0 14px;
+    text-shadow: 2px 2px 0 var(--gold);
+  }
+  #title-card p{
+    margin:0 0 20px;
+    font-size:15px;
+    color:#3a4b57;
+    font-weight:600;
+    line-height:1.4;
+  }
+  .diff-label{
+    font-family:'Press Start 2P',monospace;
+    font-size:10px;
+    color:#3a4b57;
+    margin-bottom:10px;
+    letter-spacing:0.5px;
+  }
+  #diff-buttons{
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+  }
+  .diff-btn{
+    font-family:'Press Start 2P',monospace;
+    font-size:12px;
+    color:#fff;
+    border:4px solid #1c1006;
+    border-radius:0;
+    padding:16px 18px;
+    cursor:pointer;
+    letter-spacing:0.5px;
+    transition:transform .08s ease;
+    text-shadow:2px 2px 0 rgba(0,0,0,0.35);
+    position:relative;
+    image-rendering:pixelated;
+    clip-path:polygon(
+      8px 0, calc(100% - 8px) 0, 100% 8px,
+      100% calc(100% - 8px), calc(100% - 8px) 100%,
+      8px 100%, 0 calc(100% - 8px), 0 8px
+    );
+  }
+  .diff-btn::after{
+    content:"";
+    position:absolute;
+    top:5px; left:5px; right:5px;
+    height:28%;
+    background:rgba(255,255,255,0.35);
+    pointer-events:none;
+  }
+  .diff-btn:active{ transform:translateY(6px); box-shadow:0 0 0 0 !important; }
+  .diff-facile{
+    background:
+      repeating-linear-gradient(0deg, #3f9a44 0 9px, #35853a 9px 10px),
+      repeating-linear-gradient(90deg, transparent 0 9px, rgba(0,0,0,0.1) 9px 10px);
+    box-shadow:0 7px 0 0 #1c4a20, 0 9px 14px rgba(0,0,0,0.35);
+  }
+  .diff-intermedio{
+    background:
+      repeating-linear-gradient(0deg, #e0a92e 0 9px, #cd9520 9px 10px),
+      repeating-linear-gradient(90deg, transparent 0 9px, rgba(0,0,0,0.1) 9px 10px);
+    box-shadow:0 7px 0 0 #7a5209, 0 9px 14px rgba(0,0,0,0.35);
+  }
+  .diff-maestro{
+    background:
+      repeating-linear-gradient(0deg, #b8391f 0 9px, #9e2f18 9px 10px),
+      repeating-linear-gradient(90deg, transparent 0 9px, rgba(0,0,0,0.1) 9px 10px);
+    box-shadow:0 7px 0 0 #551509, 0 9px 14px rgba(0,0,0,0.35);
+  }
+  .magpie-deco{
+    position:absolute;
+    width:70px;height:56px;
+    opacity:0.95;
+  }
 
-        /* Modern Slider */
-        .modern-slider {
-            -webkit-appearance: none;
-            width: 100%;
-            height: 6px;
-            border-radius: 999px;
-            background: #334155;
-            outline: none;
-        }
-        .modern-slider::-webkit-slider-thumb {
-            -webkit-appearance: none;
-            appearance: none;
-            width: 18px;
-            height: 18px;
-            border-radius: 50%;
-            background: #3b82f6;
-            cursor: pointer;
-            transition: transform 0.1s;
-            box-shadow: 0 0 10px rgba(59, 130, 246, 0.5);
-        }
-        .modern-slider::-webkit-slider-thumb:hover { transform: scale(1.2); }
-        .modern-slider::-moz-range-thumb {
-            width: 18px;
-            height: 18px;
-            border-radius: 50%;
-            background: #3b82f6;
-            cursor: pointer;
-            border: none;
-        }
-        
-        /* Card styling */
-        .glass-card {
-            background: rgba(30, 41, 59, 0.7);
-            backdrop-filter: blur(10px);
-            border: 1px solid rgba(255, 255, 255, 0.05);
-            box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
-        }
+  /* ---------- GAME SCREEN ---------- */
+  #game-screen{
+    position:absolute;inset:0;
+    display:none;
+    background:linear-gradient(180deg, var(--sky-top) 0%, var(--sky-bottom) 78%);
+    overflow:hidden;
+  }
+  #game-screen.active{display:block;}
 
-        /* Table specific */
-        .table-row-hover:hover { background-color: rgba(51, 65, 85, 0.5); }
-    </style>
+  .cloud{
+    position:absolute;
+    background:#ffffff;
+    border-radius:50px;
+    filter:drop-shadow(0 4px 0 rgba(200,230,255,0.8));
+    opacity:0.95;
+  }
+
+  #ground{
+    position:absolute;
+    left:0;right:0;bottom:0;
+    height:9%;
+    min-height:46px;
+    background:
+      linear-gradient(180deg, var(--grass-dark) 0%, var(--grass-dark) 35%, var(--dirt) 35%, var(--dirt-dark) 100%);
+    border-top:6px solid var(--grass-light);
+    z-index:5;
+  }
+  #ground::before{
+    content:"";
+    position:absolute;
+    top:-6px;left:0;right:0;height:10px;
+    background-image: repeating-linear-gradient(90deg, var(--grass-light) 0 18px, transparent 18px 36px);
+  }
+
+  #hud{
+    position:absolute;
+    top:0;left:0;right:0;
+    z-index:15;
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    padding:12px 14px;
+    pointer-events:none;
+  }
+  #score-box{
+    font-family:'Press Start 2P',monospace;
+    background:var(--panel);
+    border:4px solid var(--ink);
+    border-radius:10px;
+    padding:8px 12px;
+    font-size:13px;
+    color:var(--ink);
+    box-shadow:0 5px 0 0 var(--gold-dark);
+  }
+  #score-box span{color:#c9481e;}
+  #diff-badge{
+    display:inline-block;
+    margin-left:6px;
+    font-size:9px;
+    color:#3a4b57 !important;
+  }
+  #exit-btn{
+    font-family:'Press Start 2P',monospace;
+    font-size:10px;
+    background:#eee;
+    border:4px solid var(--ink);
+    border-radius:10px;
+    padding:10px 10px;
+    color:var(--ink);
+    box-shadow:0 5px 0 0 #999;
+    pointer-events:auto;
+    cursor:pointer;
+  }
+  #exit-btn:active{transform:translateY(5px);box-shadow:none;}
+
+  /* ---------- MAGPIE ---------- */
+  .magpie{
+    position:absolute;
+    width:74px;
+    height:58px;
+    cursor:pointer;
+    z-index:8;
+    will-change:transform;
+  }
+  .magpie svg{
+    width:100%;height:100%;
+    display:block;
+    overflow:visible;
+  }
+  .wing-l, .wing-r{
+    transform-origin:50% 15%;
+    animation:flap var(--flap-dur, 0.32s) ease-in-out infinite alternate;
+  }
+  .wing-r{animation-delay:0.05s;}
+  @keyframes flap{
+    from{transform:rotate(0deg);}
+    to{transform:rotate(-38deg);}
+  }
+  .magpie.squash{
+    animation:squashPop 0.38s ease-out forwards;
+    pointer-events:none;
+  }
+  @keyframes squashPop{
+    0%{transform:scale(1,1);}
+    35%{transform:scale(1.25,0.55) translateY(6px);}
+    100%{transform:scale(0.2,0.15) translateY(10px); opacity:0;}
+  }
+
+  .feather{
+    position:absolute;
+    width:10px;height:14px;
+    background:var(--ink);
+    border-radius:50% 50% 50% 0;
+    z-index:9;
+    pointer-events:none;
+    animation:featherFly 0.7s ease-out forwards;
+  }
+  .feather.white{background:#fff; border:2px solid var(--ink);}
+  @keyframes featherFly{
+    to{ transform: translate(var(--fx), var(--fy)) rotate(var(--fr)); opacity:0; }
+  }
+
+  .star-pop{
+    position:absolute;
+    font-size:22px;
+    z-index:9;
+    pointer-events:none;
+    animation:starPop 0.6s ease-out forwards;
+  }
+  @keyframes starPop{
+    0%{transform:translateY(0) scale(0.6); opacity:1;}
+    100%{transform:translateY(-40px) scale(1.2); opacity:0;}
+  }
+
+  /* ---------- PHRASE BANNER ---------- */
+  .phrase-banner{
+    position:absolute;
+    left:50%;
+    transform:translateX(-50%) translateY(0);
+    max-width:88%;
+    background:var(--panel);
+    border:5px solid var(--ink);
+    border-radius:14px;
+    padding:14px 18px;
+    font-weight:800;
+    font-size:clamp(14px,4vw,19px);
+    color:var(--ink);
+    text-align:center;
+    overflow-wrap:break-word;
+    word-break:break-word;
+    box-shadow:0 7px 0 0 var(--gold-dark), 0 10px 16px rgba(0,0,0,0.3);
+    z-index:30;
+    opacity:0;
+    animation:bannerShow 4s ease forwards;
+  }
+  .phrase-banner.top{top:70px;}
+  .phrase-banner.bottom{bottom:70px;}
+  .phrase-banner::before{
+    content:"🥋 il Maestro dice:";
+    display:block;
+    font-family:'Press Start 2P',monospace;
+    font-size:9px;
+    color:#c9481e;
+    margin-bottom:8px;
+    letter-spacing:0.5px;
+  }
+  @keyframes bannerShow{
+    0%{opacity:0; transform:translateX(-50%) translateY(14px) scale(0.9);}
+    12%{opacity:1; transform:translateX(-50%) translateY(0) scale(1);}
+    85%{opacity:1; transform:translateX(-50%) translateY(0) scale(1);}
+    100%{opacity:0; transform:translateX(-50%) translateY(-10px) scale(0.96);}
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .wing-l,.wing-r{animation:none;}
+    .phrase-banner{animation:none; opacity:1;}
+  }
+</style>
 </head>
-<body class="text-slate-300 min-h-screen pb-12">
+<body>
 
-    <div class="max-w-7xl mx-auto p-4 md:p-6 lg:p-8 relative">
-        
-        <!-- Header -->
-        <header class="text-center mb-10 mt-6">
-            <h1 class="text-3xl md:text-5xl font-bold text-white mb-4 tracking-tight">Simulatore PAC <span class="text-brand-500">Pro</span></h1>
-            <p class="text-slate-400 max-w-2xl mx-auto text-sm md:text-base">Pianifica il tuo futuro finanziario. Scopri come l'interesse composto e i versamenti costanti possono far crescere il tuo capitale nel tempo.</p>
-        </header>
+<div id="stage">
 
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-
-            <!-- Impostazioni (Left Sidebar) -->
-            <div class="lg:col-span-4 xl:col-span-3">
-                <div class="glass-card p-6 rounded-2xl sticky top-6">
-                    <h2 class="text-xl font-semibold text-white mb-6 flex items-center gap-2 border-b border-slate-700 pb-4">
-                        <svg class="w-5 h-5 text-brand-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"></path></svg>
-                        Parametri
-                    </h2>
-                    
-                    <div class="space-y-8">
-                        <!-- Capitale Iniziale -->
-                        <div>
-                            <div class="flex justify-between mb-3">
-                                <label for="initialCapital" class="text-sm font-medium text-slate-300">Capitale Iniziale</label>
-                                <span class="text-sm font-bold text-white bg-slate-800 px-2 py-0.5 rounded border border-slate-700">€ <span id="initialCapitalVal">10.000</span></span>
-                            </div>
-                            <input type="range" id="initialCapital" min="0" max="100000" step="500" value="10000" class="modern-slider" data-target="initialCapitalVal" data-type="currency">
-                        </div>
-
-                        <!-- Versamento Mensile -->
-                        <div>
-                            <div class="flex justify-between mb-3">
-                                <label for="monthlyContribution" class="text-sm font-medium text-slate-300">Versamento Mensile</label>
-                                <span class="text-sm font-bold text-white bg-slate-800 px-2 py-0.5 rounded border border-slate-700">€ <span id="monthlyContributionVal">300</span></span>
-                            </div>
-                            <input type="range" id="monthlyContribution" min="0" max="5000" step="50" value="300" class="modern-slider" data-target="monthlyContributionVal" data-type="currency">
-                        </div>
-
-                        <!-- Tasso Annuo -->
-                        <div>
-                            <div class="flex justify-between mb-3">
-                                <label for="annualRate" class="text-sm font-medium text-slate-300">Rendimento Annuo</label>
-                                <span class="text-sm font-bold text-emerald-400 bg-slate-800 px-2 py-0.5 rounded border border-slate-700"><span id="annualRateVal">5.0</span> %</span>
-                            </div>
-                            <input type="range" id="annualRate" min="0" max="15" step="0.5" value="5" class="modern-slider" data-target="annualRateVal" data-type="percent">
-                        </div>
-
-                        <!-- Durata -->
-                        <div>
-                            <div class="flex justify-between mb-3">
-                                <label for="duration" class="text-sm font-medium text-slate-300">Durata (Anni)</label>
-                                <span class="text-sm font-bold text-white bg-slate-800 px-2 py-0.5 rounded border border-slate-700"><span id="durationVal">20</span> Anni</span>
-                            </div>
-                            <input type="range" id="duration" min="1" max="50" step="1" value="20" class="modern-slider" data-target="durationVal" data-type="years">
-                        </div>
-                    </div>
-
-                    <button id="downloadPdfBtn" class="mt-8 w-full bg-slate-700 hover:bg-slate-600 text-white font-medium py-3 px-4 rounded-xl border border-slate-600 transition-all flex justify-center items-center gap-2 focus:outline-none focus:ring-2 focus:ring-brand-500">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
-                        <span id="pdf-btn-text">Scarica Report PDF</span>
-                    </button>
-                </div>
-            </div>
-
-            <!-- Risultati (Right Main Area) -->
-            <div class="lg:col-span-8 xl:col-span-9 space-y-6" id="results-content">
-                
-                <!-- KPI Cards -->
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                    <div class="glass-card p-5 rounded-2xl border-l-4 border-l-brand-500">
-                        <p class="text-sm font-medium text-slate-400 mb-1">Montante Finale</p>
-                        <p id="kpiFinal" class="text-3xl font-bold text-white">€ 0</p>
-                    </div>
-                    <div class="glass-card p-5 rounded-2xl border-l-4 border-l-slate-400">
-                        <p class="text-sm font-medium text-slate-400 mb-1">Capitale Versato</p>
-                        <p id="kpiInvested" class="text-2xl font-semibold text-slate-200">€ 0</p>
-                    </div>
-                    <div class="glass-card p-5 rounded-2xl border-l-4 border-l-emerald-500">
-                        <p class="text-sm font-medium text-slate-400 mb-1">Interessi Maturati</p>
-                        <p id="kpiInterest" class="text-2xl font-semibold text-emerald-400">€ 0</p>
-                    </div>
-                </div>
-
-                <!-- Big Chart Area -->
-                <div class="glass-card p-4 md:p-6 rounded-2xl">
-                    <h3 class="text-lg font-semibold text-white mb-4">Crescita del Capitale nel Tempo</h3>
-                    <div class="w-full relative" style="height: 400px;">
-                        <canvas id="growthChart"></canvas>
-                    </div>
-                </div>
-
-                <!-- Detail Table -->
-                <div class="glass-card p-4 md:p-6 rounded-2xl overflow-hidden">
-                    <h3 class="text-lg font-semibold text-white mb-4">Dettaglio Anno per Anno</h3>
-                    <div class="overflow-x-auto">
-                        <table class="w-full text-left text-sm whitespace-nowrap">
-                            <thead class="text-xs text-slate-400 uppercase bg-slate-800/50">
-                                <tr>
-                                    <th scope="col" class="px-6 py-4 rounded-tl-lg">Anno</th>
-                                    <th scope="col" class="px-6 py-4">Versamenti Cumulati</th>
-                                    <th scope="col" class="px-6 py-4">Interessi Cumulati</th>
-                                    <th scope="col" class="px-6 py-4 rounded-tr-lg">Montante Totale</th>
-                                </tr>
-                            </thead>
-                            <tbody id="tableBody" class="divide-y divide-slate-700/50">
-                                <!-- Populated via JS -->
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-
-            </div>
-        </div>
+  <!-- START SCREEN -->
+  <div id="start-screen">
+    <div class="cloud-deco" style="width:120px;height:44px;top:12%;left:6%;animation-duration:28s;animation-delay:-6s;"></div>
+    <div class="cloud-deco" style="width:90px;height:36px;top:20%;right:8%;animation-duration:34s;animation-delay:-18s;"></div>
+    <div class="cloud-deco" style="width:70px;height:30px;bottom:16%;left:10%;animation-duration:22s;animation-delay:-11s;"></div>
+    <div id="title-card">
+      <h1>La Via<br>del Maestro</h1>
+      <p>Il cielo è pieno di ghezze ladre inzivose.<br>Schiacciale con un tap e ascolta la saggezza del Maestro.</p>
+      <div class="diff-label">Scegli la difficoltà</div>
+      <div id="diff-buttons">
+        <button class="diff-btn diff-facile" data-diff="facile">🟢 Facile</button>
+        <button class="diff-btn diff-intermedio" data-diff="intermedio">🟡 Intermedio</button>
+        <button class="diff-btn diff-maestro" data-diff="maestro">🔴 Maestro</button>
+      </div>
     </div>
+  </div>
+
+  <!-- GAME SCREEN -->
+  <div id="game-screen">
+    <div id="hud">
+      <div id="score-box">GHEZZE: <span id="score">0</span> <span id="diff-badge"></span></div>
+      <button id="exit-btn">■ ESCI</button>
+    </div>
+    <!-- clouds & magpies injected by JS -->
+    <div id="ground"></div>
+  </div>
+
+</div>
 
 <script>
-    document.addEventListener('DOMContentLoaded', () => {
-        // Formattatori
-        const formatCurrency = (val) => new Intl.NumberFormat('it-IT', { minimumFractionDigits: 0, maximumFractionDigits: 0 }).format(val);
-        const formatCurrencyPrecise = (val) => new Intl.NumberFormat('it-IT', { style: 'currency', currency: 'EUR' }).format(val);
+(function(){
+  "use strict";
 
-        // Elementi DOM (Input)
-        const inputs = {
-            initial: document.getElementById('initialCapital'),
-            monthly: document.getElementById('monthlyContribution'),
-            rate: document.getElementById('annualRate'),
-            duration: document.getElementById('duration')
-        };
+  // ---- ELEMENTS ----
+  const startScreen = document.getElementById('start-screen');
+  const gameScreen   = document.getElementById('game-screen');
+  const diffButtons  = document.querySelectorAll('.diff-btn');
+  const exitBtn      = document.getElementById('exit-btn');
+  const scoreEl      = document.getElementById('score');
+  const diffBadge    = document.getElementById('diff-badge');
 
-        // Chart Instance
-        let growthChart = null;
+  let score = 0;
+  let running = false;
+  let magpieTimer = null;
+  let difficulty = 'intermedio';
+  const activeMagpies = new Set();
 
-        // Gestione degli slider e dei valori visualizzati
-        document.querySelectorAll('input[type="range"]').forEach(slider => {
-            slider.addEventListener('input', (e) => {
-                const targetId = e.target.getAttribute('data-target');
-                const type = e.target.getAttribute('data-type');
-                const span = document.getElementById(targetId);
-                let val = parseFloat(e.target.value);
-                
-                if (type === 'currency') span.textContent = formatCurrency(val);
-                else if (type === 'percent') span.textContent = val.toFixed(1);
-                else span.textContent = val;
+  // ---- IMPOSTAZIONI DIFFICOLTÀ ----
+  // spawnMin/spawnMax = intervallo (ms) tra una ghezza e l'altra
+  // speedMult = moltiplicatore durata volo (più basso = più veloce)
+  // flockChance = probabilità di un piccolo stormo
+  const DIFFICULTY = {
+    facile:      { spawnMin: 950,  spawnMax: 2100, speedMult: 1.35, flockChance: 0.10, label: '🟢 FACILE' },
+    intermedio:  { spawnMin: 550,  spawnMax: 1500, speedMult: 1.0,  flockChance: 0.22, label: '🟡 INTERMEDIO' },
+    maestro:     { spawnMin: 280,  spawnMax: 850,  speedMult: 0.62, flockChance: 0.36, label: '🔴 MAESTRO' }
+  };
 
-                runSimulation(); // Esegui la simulazione ad ogni minimo movimento
-            });
-        });
+  // ---- FRASI ICONICHE DEL MAESTRO (modifica solo questo array) ----
+    const FRASI = [
+    "GHEZZ D MERD",
+    "GHEZZ NZVUS D MERD",
+    "BEATO A TE CHE DORMI SUL LETTO!",
+    "TE LO MERITI",
+    "AHFJAKFJSJJSJFDJSHCICK",
+    "IL RE DI CAMELO TE LO SCHIAFFA IN FONDO NEL CULO",
+    "Ngi mett a manegl d na port ngul",
+    "Staranno nel ghetto",
+    "Chiederanno l'elemosina",
+    "Piccole come le olive",
+    "Vai a lavorare!!!",
+    "We putn lavora!",
+    "Un ditone dove tu sai la toglie di torno",
+    "Vuoi una visita? Solo se sei tosta",
+      "VAFFATEICCCCCC!!!",
+      "VITO, TE LO MERITI!",
+      "MARCO, TE LO MERITI!",
+      "GIANNI, TE LO MERITI!",
+      "STARANNO TUTTE PER STRADA",
+      "MANCA POCO, BASTERANNO SOLO I ROBOT",
+      "ho comprato 80 giochi nintendo 1 euro l'uno",
+      "WE PUTN!!!",
+      "Perchè tu dove dormi?"
+  ];
 
-        // Funzione Matematica per il calcolo del PAC (Interesse Composto Mensile)
-        const calculatePAC = () => {
-            const P = parseFloat(inputs.initial.value);
-            const M = parseFloat(inputs.monthly.value);
-            const r = parseFloat(inputs.rate.value) / 100 / 12; // Tasso mensile
-            const years = parseInt(inputs.duration.value);
-            const months = years * 12;
+  // ---- UTILS ----
+  function rand(min, max){ return Math.random() * (max - min) + min; }
+  function choice(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
 
-            let currentBalance = P;
-            let totalInvested = P;
-            let totalInterest = 0;
+  // ---- NUVOLE DI SFONDO ----
+  function spawnClouds(){
+    const n = 5;
+    for(let i=0;i<n;i++){
+      const c = document.createElement('div');
+      c.className = 'cloud';
+      const w = rand(60,150);
+      const h = w*0.42;
+      c.style.width = w+'px';
+      c.style.height = h+'px';
+      c.style.top = rand(4,55)+'%';
+      c.style.left = rand(-20,100)+'%';
+      c.style.opacity = rand(0.6,1);
+      gameScreen.insertBefore(c, document.getElementById('ground'));
+      animateCloud(c, w);
+    }
+  }
+  function animateCloud(c, w){
+    const duration = rand(18000, 34000);
+    const startLeft = parseFloat(c.style.left);
+    c.animate(
+      [
+        { transform:'translateX(0)' },
+        { transform:`translateX(${window.innerWidth + w + 100}px)` }
+      ],
+      { duration: duration, iterations: Infinity }
+    );
+  }
 
-            const yearData = [];
-            
-            // Dati Anno 0
-            yearData.push({
-                year: 0,
-                invested: P,
-                interest: 0,
-                total: P
-            });
+  // ---- SVG GAZZA (magpie) ----
+  function magpieSVG(){
+    return `
+    <svg viewBox="0 0 100 80">
+      <!-- coda -->
+      <path d="M50 40 L92 30 L94 36 L54 48 Z" fill="#1c2b35"/>
+      <path d="M60 36 L90 28" stroke="#3a6ea5" stroke-width="4" stroke-linecap="round" opacity="0.7"/>
+      <!-- corpo -->
+      <ellipse cx="46" cy="46" rx="26" ry="19" fill="#1c2b35"/>
+      <!-- pancia bianca -->
+      <ellipse cx="42" cy="52" rx="15" ry="11" fill="#ffffff"/>
+      <!-- ala sinistra -->
+      <g class="wing-l">
+        <path d="M40 40 Q18 30 8 46 Q24 46 42 50 Z" fill="#22333f"/>
+        <path d="M20 38 Q14 42 12 46" stroke="#4d8bd1" stroke-width="3" fill="none" opacity="0.7"/>
+      </g>
+      <!-- ala destra (sopra) -->
+      <g class="wing-r">
+        <path d="M50 36 Q60 18 76 22 Q68 34 52 42 Z" fill="#253845"/>
+      </g>
+      <!-- testa -->
+      <circle cx="24" cy="34" r="14" fill="#1c2b35"/>
+      <!-- becco -->
+      <path d="M12 34 L1 32 L12 29 Z" fill="#2b2b2b"/>
+      <!-- occhio -->
+      <circle cx="21" cy="31" r="2.6" fill="#fff"/>
+      <circle cx="21.6" cy="31" r="1.2" fill="#111"/>
+    </svg>`;
+  }
 
-            for (let y = 1; y <= years; y++) {
-                for (let m = 1; m <= 12; m++) {
-                    const interestThisMonth = currentBalance * r;
-                    totalInterest += interestThisMonth;
-                    currentBalance += interestThisMonth + M;
-                    totalInvested += M;
-                }
-                
-                yearData.push({
-                    year: y,
-                    invested: totalInvested,
-                    interest: totalInterest,
-                    total: currentBalance
-                });
-            }
+  // ---- SPAWN GHEZZA (singola, con parallasse e volo ondulato) ----
+  function spawnOneMagpie(fromLeft, baseY){
+    if(!running) return;
+    const el = document.createElement('div');
+    el.className = 'magpie';
+    el.innerHTML = magpieSVG();
 
-            return {
-                final: currentBalance,
-                invested: totalInvested,
-                interest: totalInterest,
-                history: yearData
-            };
-        };
+    // profondità: 0 = lontana (piccola, lenta, sbiadita), 1 = vicina (grande, veloce, nitida)
+    const depth = rand(0, 1);
+    const size = 0.5 + depth * 0.75;
+    const opacity = 0.55 + depth * 0.45;
+    const flapDur = (0.45 - depth * 0.18).toFixed(2) + 's'; // vicine sbattono più veloce
+    const flightY = baseY !== undefined ? baseY : rand(6, 66); // % dall'alto
 
-        // Funzione per aggiornare la UI
-        const updateUI = (data) => {
-            // Aggiorna KPI
-            document.getElementById('kpiFinal').textContent = formatCurrencyPrecise(data.final);
-            document.getElementById('kpiInvested').textContent = formatCurrencyPrecise(data.invested);
-            document.getElementById('kpiInterest').textContent = formatCurrencyPrecise(data.interest);
+    el.style.width = (74*size)+'px';
+    el.style.height = (58*size)+'px';
+    el.style.setProperty('--flap-dur', flapDur);
+    el.style.opacity = '0';
 
-            // Costruisci Dati per Grafico
-            const labels = data.history.map(d => `Anno ${d.year}`);
-            const investedData = data.history.map(d => d.invested);
-            const totalData = data.history.map(d => d.total);
+    const startLeft = fromLeft ? -100 : (window.innerWidth + 30);
+    el.style.top = flightY+'%';
+    el.style.left = startLeft+'px';
 
-            updateChart(labels, investedData, totalData);
-            updateTable(data.history);
-        };
+    gameScreen.appendChild(el);
+    activeMagpies.add(el);
 
-        // Configurazione e Aggiornamento Grafico
-        const updateChart = (labels, investedData, totalData) => {
-            const ctx = document.getElementById('growthChart').getContext('2d');
-            
-            // Colori tema
-            Chart.defaults.color = '#94a3b8';
-            Chart.defaults.font.family = 'Inter';
+    // durata: le più lontane attraversano lo schermo più lentamente (planano),
+    // le più vicine sono più rapide e "a scatti" (battito d'ali più marcato)
+    const speedMult = DIFFICULTY[difficulty].speedMult;
+    const duration = rand(5000, 8600) * (1.25 - depth * 0.5) * speedMult;
+    const endLeft = fromLeft ? (window.innerWidth + 110) : -110;
+    // la testa della ghezza è disegnata a sinistra dell'SVG: per farla volare
+    // "in avanti" dobbiamo specchiarla quando si muove verso destra
+    const face = fromLeft ? -1 : 1;
 
-            if (growthChart) {
-                growthChart.data.labels = labels;
-                growthChart.data.datasets[0].data = totalData;
-                growthChart.data.datasets[1].data = investedData;
-                growthChart.update();
-            } else {
-                growthChart = new Chart(ctx, {
-                    type: 'line',
-                    data: {
-                        labels: labels,
-                        datasets: [
-                            {
-                                label: 'Montante Totale (€)',
-                                data: totalData,
-                                borderColor: '#3b82f6', // brand-500
-                                backgroundColor: 'rgba(59, 130, 246, 0.2)',
-                                borderWidth: 3,
-                                fill: true,
-                                tension: 0.4,
-                                pointRadius: 0,
-                                pointHitRadius: 20,
-                                pointHoverRadius: 6,
-                                pointHoverBackgroundColor: '#fff',
-                                z: 10
-                            },
-                            {
-                                label: 'Capitale Versato (€)',
-                                data: investedData,
-                                borderColor: '#94a3b8', // slate-400
-                                backgroundColor: 'transparent',
-                                borderDash: [5, 5],
-                                borderWidth: 2,
-                                fill: false,
-                                tension: 0.4,
-                                pointRadius: 0,
-                                pointHitRadius: 20
-                            }
-                        ]
-                    },
-                    options: {
-                        responsive: true,
-                        maintainAspectRatio: false,
-                        interaction: {
-                            mode: 'index',
-                            intersect: false,
-                        },
-                        plugins: {
-                            legend: {
-                                position: 'top',
-                                align: 'end',
-                                labels: { usePointStyle: true, boxWidth: 8 }
-                            },
-                            tooltip: {
-                                backgroundColor: 'rgba(15, 23, 42, 0.9)',
-                                titleColor: '#fff',
-                                bodyColor: '#cbd5e1',
-                                borderColor: '#334155',
-                                borderWidth: 1,
-                                padding: 12,
-                                callbacks: {
-                                    label: function(context) {
-                                        return context.dataset.label.replace(' (€)','') + ': ' + formatCurrencyPrecise(context.parsed.y);
-                                    }
-                                }
-                            }
-                        },
-                        scales: {
-                            x: {
-                                grid: { color: 'rgba(51, 65, 85, 0.3)', drawBorder: false },
-                                ticks: { maxTicksLimit: 10 }
-                            },
-                            y: {
-                                grid: { color: 'rgba(51, 65, 85, 0.3)', drawBorder: false },
-                                ticks: {
-                                    callback: function(value) {
-                                        return '€ ' + Intl.NumberFormat('it-IT', {notation: "compact", compactDisplay: "short"}).format(value);
-                                    }
-                                }
-                            }
-                        }
-                    }
-                });
-            }
-        };
+    // volo ondulato naturale: alternanza di planate e piccole risalite,
+    // con leggera inclinazione (bank) nelle fasi di salita/discesa
+    const wave1 = rand(-14, 10);
+    const wave2 = rand(-10, 16);
+    const wave3 = rand(-12, 8);
+    const tilt = (d) => (face * d * 0.9) + 'deg';
 
-        // Configurazione e Aggiornamento Tabella
-        const updateTable = (historyData) => {
-            const tbody = document.getElementById('tableBody');
-            tbody.innerHTML = ''; // Clear existing
-            
-            // Salta l'anno 0 se non ci sono versamenti iniziali, ma lo mostriamo per chiarezza
-            historyData.forEach((row, index) => {
-                if(index === 0 && row.total === 0) return; // Salta anno 0 se vuoto
+    const keyframes = [
+      { left: startLeft+'px', top: flightY+'%', opacity: 0, transform: `scaleX(${face}) rotate(0deg)`, offset: 0 },
+      { opacity: opacity, offset: 0.08 },
+      { top: (flightY + wave1)+'%', transform: `scaleX(${face}) rotate(${tilt(wave1)})`, offset: 0.3 },
+      { top: (flightY + wave2)+'%', transform: `scaleX(${face}) rotate(${tilt(-wave2*0.6)})`, offset: 0.55 },
+      { top: (flightY + wave3)+'%', transform: `scaleX(${face}) rotate(${tilt(wave3)})`, offset: 0.8 },
+      { opacity: opacity, offset: 0.93 },
+      { left: endLeft+'px', top: flightY+'%', opacity: 0, transform: `scaleX(${face}) rotate(0deg)`, offset: 1 }
+    ];
 
-                const tr = document.createElement('tr');
-                tr.className = 'table-row-hover transition-colors';
-                
-                tr.innerHTML = `
-                    <td class="px-6 py-4 font-medium text-white">Anno ${row.year}</td>
-                    <td class="px-6 py-4 text-slate-300">${formatCurrencyPrecise(row.invested)}</td>
-                    <td class="px-6 py-4 text-emerald-400">+ ${formatCurrencyPrecise(row.interest)}</td>
-                    <td class="px-6 py-4 font-bold text-brand-400">${formatCurrencyPrecise(row.total)}</td>
-                `;
-                tbody.appendChild(tr);
-            });
-        };
+    const anim = el.animate(keyframes, { duration: duration, easing:'ease-in-out' });
+    el._anim = anim;
 
-        // Export PDF Logic
-        document.getElementById('downloadPdfBtn').addEventListener('click', async function() {
-            const btn = this;
-            const originalText = btn.innerHTML;
-            btn.innerHTML = '<svg class="animate-spin -ml-1 mr-3 h-5 w-5 text-white inline" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg> Generazione...';
-            btn.disabled = true;
+    anim.onfinish = () => {
+      if(activeMagpies.has(el)){
+        activeMagpies.delete(el);
+        el.remove();
+      }
+    };
 
-            try {
-                const elementToPrint = document.getElementById('results-content');
-                
-                // Crea canvas (ignorando lo scroll)
-                const canvas = await html2canvas(elementToPrint, {
-                    backgroundColor: '#0f172a',
-                    scale: 2,
-                    windowWidth: elementToPrint.scrollWidth,
-                    windowHeight: elementToPrint.scrollHeight
-                });
+    el.addEventListener('pointerdown', (e) => squash(el, e), {passive:true});
+    return el;
+  }
 
-                const imgData = canvas.toDataURL('image/png');
-                const { jsPDF } = window.jspdf;
-                
-                const pdf = new jsPDF('p', 'mm', 'a4');
-                const pdfWidth = pdf.internal.pageSize.getWidth();
-                const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
-                
-                pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight);
-                pdf.save('Report_Piano_Di_Accumulo.pdf');
-                
-            } catch (err) {
-                console.error(err);
-                alert("Si è verificato un errore nella generazione del PDF.");
-            } finally {
-                btn.innerHTML = originalText;
-                btn.disabled = false;
-            }
-        });
+  // ---- SPAWN: gestisce singoli voli e piccoli stormi ----
+  function spawnMagpie(){
+    if(!running) return;
+    const fromLeft = Math.random() < 0.5;
+    const isFlock = Math.random() < DIFFICULTY[difficulty].flockChance;
 
-        // Esegui la simulazione iniziale
-        const runSimulation = () => {
-            const data = calculatePAC();
-            updateUI(data);
-        };
+    const baseY = rand(6, 66);
+    spawnOneMagpie(fromLeft, baseY);
 
-        // Avvio all'apertura
-        runSimulation();
+    if(isFlock){
+      const flockSize = Math.random() < 0.5 ? 1 : 2;
+      for(let i=1; i<=flockSize; i++){
+        setTimeout(() => {
+          if(!running) return;
+          spawnOneMagpie(fromLeft, baseY + rand(-10, 10));
+        }, i * rand(220, 420));
+      }
+    }
+
+    scheduleNextMagpie();
+  }
+
+  function scheduleNextMagpie(){
+    if(!running) return;
+    const { spawnMin, spawnMax } = DIFFICULTY[difficulty];
+    const delay = rand(spawnMin, spawnMax);
+    magpieTimer = setTimeout(spawnMagpie, delay);
+  }
+
+  // ---- SUONO SCHIACCIAMENTO (sintetizzato, nessun file esterno) ----
+  let audioCtx = null;
+  function ensureAudio(){
+    if(!audioCtx){
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if(AC) audioCtx = new AC();
+    }
+    if(audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+  }
+
+  function playSquashSound(){
+    if(!audioCtx) return;
+    const t0 = audioCtx.currentTime;
+
+    // "splat" - breve rumore filtrato
+    const bufferSize = Math.floor(audioCtx.sampleRate * 0.15);
+    const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for(let i=0;i<bufferSize;i++){
+      data[i] = (Math.random()*2 - 1) * (1 - i/bufferSize);
+    }
+    const noise = audioCtx.createBufferSource();
+    noise.buffer = buffer;
+    const noiseFilter = audioCtx.createBiquadFilter();
+    noiseFilter.type = 'lowpass';
+    noiseFilter.frequency.setValueAtTime(1800, t0);
+    noiseFilter.frequency.exponentialRampToValueAtTime(200, t0 + 0.15);
+    const noiseGain = audioCtx.createGain();
+    noiseGain.gain.setValueAtTime(0.5, t0);
+    noiseGain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.15);
+    noise.connect(noiseFilter).connect(noiseGain).connect(audioCtx.destination);
+    noise.start(t0);
+    noise.stop(t0 + 0.16);
+
+    // "boing" comico - tono discendente
+    const osc = audioCtx.createOscillator();
+    osc.type = 'square';
+    osc.frequency.setValueAtTime(520, t0);
+    osc.frequency.exponentialRampToValueAtTime(90, t0 + 0.18);
+    const oscGain = audioCtx.createGain();
+    oscGain.gain.setValueAtTime(0.22, t0);
+    oscGain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.2);
+    osc.connect(oscGain).connect(audioCtx.destination);
+    osc.start(t0);
+    osc.stop(t0 + 0.2);
+  }
+
+  // ---- SQUASH ----
+  function squash(el, evt){
+    if(el.classList.contains('squash')) return;
+    el.classList.add('squash');
+    if(el._anim) el._anim.pause();
+
+    playSquashSound();
+
+    const rect = el.getBoundingClientRect();
+    const cx = rect.left + rect.width/2;
+    const cy = rect.top + rect.height/2;
+
+    spawnFeathers(cx, cy);
+    spawnStar(cx, cy);
+    showPhrase();
+
+    score++;
+    scoreEl.textContent = score;
+
+    setTimeout(() => {
+      activeMagpies.delete(el);
+      el.remove();
+    }, 420);
+  }
+
+  function spawnFeathers(cx, cy){
+    const n = 7;
+    for(let i=0;i<n;i++){
+      const f = document.createElement('div');
+      f.className = 'feather' + (Math.random()<0.5 ? ' white':'');
+      f.style.left = (cx-5)+'px';
+      f.style.top = (cy-7)+'px';
+      const angle = rand(0, Math.PI*2);
+      const dist = rand(30, 90);
+      f.style.setProperty('--fx', (Math.cos(angle)*dist)+'px');
+      f.style.setProperty('--fy', (Math.sin(angle)*dist - 20)+'px');
+      f.style.setProperty('--fr', rand(-180,180)+'deg');
+      gameScreen.appendChild(f);
+      setTimeout(()=>f.remove(), 750);
+    }
+  }
+
+  function spawnStar(cx, cy){
+    const s = document.createElement('div');
+    s.className = 'star-pop';
+    s.textContent = '💫';
+    s.style.left = (cx-11)+'px';
+    s.style.top = (cy-30)+'px';
+    gameScreen.appendChild(s);
+    setTimeout(()=>s.remove(), 650);
+  }
+
+  // ---- FRASE DEL MAESTRO ----
+  function showPhrase(){
+    const banner = document.createElement('div');
+    const position = Math.random() < 0.5 ? 'top' : 'bottom';
+    banner.className = 'phrase-banner ' + position;
+    banner.textContent = choice(FRASI);
+    gameScreen.appendChild(banner);
+    setTimeout(() => banner.remove(), 4050);
+  }
+
+  // ---- START / STOP ----
+  function startGame(chosenDifficulty){
+    difficulty = chosenDifficulty;
+    diffBadge.textContent = DIFFICULTY[difficulty].label;
+    running = true;
+    score = 0;
+    scoreEl.textContent = '0';
+    startScreen.style.display = 'none';
+    gameScreen.classList.add('active');
+    spawnClouds();
+    for(let i=0;i<2;i++){ setTimeout(spawnMagpie, i*450); }
+  }
+
+  function stopGame(){
+    running = false;
+    clearTimeout(magpieTimer);
+    activeMagpies.forEach(el => el.remove());
+    activeMagpies.clear();
+    gameScreen.querySelectorAll('.cloud, .phrase-banner, .feather, .star-pop').forEach(n=>n.remove());
+    gameScreen.classList.remove('active');
+    startScreen.style.display = 'flex';
+  }
+
+  diffButtons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      ensureAudio();
+      startGame(btn.dataset.diff);
     });
-</script>
+  });
+  exitBtn.addEventListener('click', stopGame);
 
+})();
+</script>
 </body>
 </html>
