@@ -335,7 +335,7 @@
     <div class="cloud-deco" style="width:70px;height:30px;bottom:16%;left:10%;animation-duration:22s;animation-delay:-11s;"></div>
     <div id="title-card">
       <h1>La Via<br>del Maestro</h1>
-      <p>Il cielo è pieno di ghezze ladre inzivose.<br>Schiacciale con un tap e ascolta la saggezza del Maestro.</p>
+      <p>Il cielo è pieno di ghezze ladre.<br>Schiacciale con un tap e ascolta la saggezza del Maestro.</p>
       <div class="diff-label">Scegli la difficoltà</div>
       <div id="diff-buttons">
         <button class="diff-btn diff-facile" data-diff="facile">🟢 Facile</button>
@@ -386,7 +386,7 @@
   };
 
   // ---- FRASI ICONICHE DEL MAESTRO (modifica solo questo array) ----
-    const FRASI = [
+  const FRASI = [
     "GHEZZ D MERD",
     "GHEZZ NZVUS D MERD",
     "BEATO A TE CHE DORMI SUL LETTO!",
@@ -446,27 +446,32 @@
   }
 
   // ---- SVG GAZZA (magpie) ----
-  function magpieSVG(){
+  function magpieSVG(brown){
+    const body   = brown ? '#6b4a2f' : '#1c2b35';
+    const wingL  = brown ? '#5a3c22' : '#22333f';
+    const wingR  = brown ? '#4a3019' : '#253845';
+    const belly  = brown ? '#f2e2c4' : '#ffffff';
+    const stroke = brown ? '#caa15a' : '#3a6ea5';
     return `
     <svg viewBox="0 0 100 80">
       <!-- coda -->
-      <path d="M50 40 L92 30 L94 36 L54 48 Z" fill="#1c2b35"/>
-      <path d="M60 36 L90 28" stroke="#3a6ea5" stroke-width="4" stroke-linecap="round" opacity="0.7"/>
+      <path d="M50 40 L92 30 L94 36 L54 48 Z" fill="${body}"/>
+      <path d="M60 36 L90 28" stroke="${stroke}" stroke-width="4" stroke-linecap="round" opacity="0.7"/>
       <!-- corpo -->
-      <ellipse cx="46" cy="46" rx="26" ry="19" fill="#1c2b35"/>
-      <!-- pancia bianca -->
-      <ellipse cx="42" cy="52" rx="15" ry="11" fill="#ffffff"/>
+      <ellipse cx="46" cy="46" rx="26" ry="19" fill="${body}"/>
+      <!-- pancia -->
+      <ellipse cx="42" cy="52" rx="15" ry="11" fill="${belly}"/>
       <!-- ala sinistra -->
       <g class="wing-l">
-        <path d="M40 40 Q18 30 8 46 Q24 46 42 50 Z" fill="#22333f"/>
-        <path d="M20 38 Q14 42 12 46" stroke="#4d8bd1" stroke-width="3" fill="none" opacity="0.7"/>
+        <path d="M40 40 Q18 30 8 46 Q24 46 42 50 Z" fill="${wingL}"/>
+        <path d="M20 38 Q14 42 12 46" stroke="${stroke}" stroke-width="3" fill="none" opacity="0.7"/>
       </g>
       <!-- ala destra (sopra) -->
       <g class="wing-r">
-        <path d="M50 36 Q60 18 76 22 Q68 34 52 42 Z" fill="#253845"/>
+        <path d="M50 36 Q60 18 76 22 Q68 34 52 42 Z" fill="${wingR}"/>
       </g>
       <!-- testa -->
-      <circle cx="24" cy="34" r="14" fill="#1c2b35"/>
+      <circle cx="24" cy="34" r="14" fill="${body}"/>
       <!-- becco -->
       <path d="M12 34 L1 32 L12 29 Z" fill="#2b2b2b"/>
       <!-- occhio -->
@@ -476,11 +481,15 @@
   }
 
   // ---- SPAWN GHEZZA (singola, con parallasse e volo ondulato) ----
+  let spawnCounter = 0; // conta le ghezze apparse in questa partita
   function spawnOneMagpie(fromLeft, baseY){
     if(!running) return;
+    spawnCounter++;
+    const isBrown = (spawnCounter % 5 === 0); // ogni 15 ghezze, una è marrone
+
     const el = document.createElement('div');
-    el.className = 'magpie';
-    el.innerHTML = magpieSVG();
+    el.className = 'magpie' + (isBrown ? ' brown' : '');
+    el.innerHTML = magpieSVG(isBrown);
 
     // profondità: 0 = lontana (piccola, lenta, sbiadita), 1 = vicina (grande, veloce, nitida)
     const depth = rand(0, 1);
@@ -617,6 +626,26 @@
     osc.stop(t0 + 0.2);
   }
 
+  // ---- MEMORIA FRASI (sessionStorage: niente ripetizioni finché dura la sessione) ----
+  const SEEN_KEY = 'maestroFrasiViste';
+  let fallbackSeen = []; // usato solo se sessionStorage non è disponibile
+
+  function getSeenPhrases(){
+    try{
+      const raw = sessionStorage.getItem(SEEN_KEY);
+      return raw ? JSON.parse(raw) : [];
+    }catch(e){
+      return fallbackSeen;
+    }
+  }
+  function saveSeenPhrases(arr){
+    try{
+      sessionStorage.setItem(SEEN_KEY, JSON.stringify(arr));
+    }catch(e){
+      fallbackSeen = arr;
+    }
+  }
+
   // ---- SQUASH ----
   function squash(el, evt){
     if(el.classList.contains('squash')) return;
@@ -631,7 +660,11 @@
 
     spawnFeathers(cx, cy);
     spawnStar(cx, cy);
-    showPhrase();
+
+    // solo la ghezza marrone rivela una frase del Maestro
+    if(el.classList.contains('brown')){
+      revealMaestroPhrase();
+    }
 
     score++;
     scoreEl.textContent = score;
@@ -670,13 +703,58 @@
   }
 
   // ---- FRASE DEL MAESTRO ----
-  function showPhrase(){
+  function showPhrase(text){
     const banner = document.createElement('div');
     const position = Math.random() < 0.5 ? 'top' : 'bottom';
     banner.className = 'phrase-banner ' + position;
-    banner.textContent = choice(FRASI);
+    banner.textContent = text;
     gameScreen.appendChild(banner);
     setTimeout(() => banner.remove(), 4050);
+  }
+
+  // Sceglie una frase mai vista in questa sessione; se erano già state viste
+  // tutte, mostra il messaggio di fine gioco.
+  function revealMaestroPhrase(){
+    const seen = getSeenPhrases();
+
+    if(seen.length >= FRASI.length){
+      endGame();
+      return;
+    }
+
+    const remaining = FRASI.map((_, i) => i).filter(i => !seen.includes(i));
+    const idx = choice(remaining);
+    showPhrase(FRASI[idx]);
+
+    const updatedSeen = seen.concat(idx);
+    saveSeenPhrases(updatedSeen);
+
+    if(updatedSeen.length >= FRASI.length){
+      // era l'ultima frase rimasta: dopo averla mostrata, chiudi il gioco
+      setTimeout(endGame, 4200);
+    }
+  }
+
+  // ---- FINE GIOCO: tutte le frasi collezionate ----
+  function endGame(){
+    if(!running) return;
+    running = false;
+    clearTimeout(magpieTimer);
+
+    const backdrop = document.createElement('div');
+    backdrop.className = 'end-overlay-backdrop';
+    backdrop.innerHTML = `
+      <div class="end-panel">
+        <h2>FINE DEL GIOCO</h2>
+        <p>Sei proprio un buco avido, hai terminato il gioco.</p>
+        <button id="end-menu-btn">🏠 TORNA AL MENU</button>
+      </div>`;
+    gameScreen.appendChild(backdrop);
+
+    document.getElementById('end-menu-btn').addEventListener('click', () => {
+      backdrop.remove();
+      stopGame();
+    });
   }
 
   // ---- START / STOP ----
